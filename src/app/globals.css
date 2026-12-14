@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f6f6f8;
+  --card: #ffffff;
+  --fg: #16161d;
+  --muted: #6b6b78;
+  --line: #e6e6ec;
+  --soft: #f1f0f5;
+  --brand: #d62976;
+  --brand-2: #962fbf;
+  --ok: #15803d;
+  --warn: #b45309;
+  --bad: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0e12;
+    --card: #17171d;
+    --fg: #ededf2;
+    --muted: #9a9aa8;
+    --line: #2a2a33;
+    --soft: #1f1f27;
+    --brand: #ff4f9a;
+    --brand-2: #b066ff;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+@utility card {
+  @apply rounded-2xl border border-line bg-card;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition disabled:opacity-50 cursor-pointer;
+}
+@utility btn-primary {
+  @apply btn text-white bg-linear-to-r from-brand to-brand-2 hover:opacity-90;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-card hover:bg-soft;
+}
+@utility btn-danger {
+  @apply btn border border-line bg-card text-bad hover:bg-soft;
+}
+@utility input {
+  @apply w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 placeholder:text-muted;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium;
+}
+@utility hint {
+  @apply mt-1 text-xs text-muted;
+}
