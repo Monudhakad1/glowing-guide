@@ -113,6 +113,22 @@ export function textWithQuickReplies(text: string, replies: QuickReply[]) {
 }
 
 /** Generic template card: title (80) + optional subtitle (80) + up to 3 buttons. */
+type TemplateButton = { type: "postback"; title: string; payload: string } | { type: "web_url"; title: string; url: string };
+
+/** Button template: full text (max 640) with buttons below, like ManyChat DMs. */
+export function buttonMessage(text: string, buttons: TemplateButton[]) {
+  return {
+    attachment: {
+      type: "template",
+      payload: {
+        template_type: "button",
+        text: text.slice(0, 640),
+        buttons: buttons.map((b) => ({ ...b, title: b.title.slice(0, 20) })),
+      },
+    },
+  };
+}
+
 export function card(
   text: string,
   buttons: ({ type: "postback"; title: string; payload: string } | { type: "web_url"; title: string; url: string })[],

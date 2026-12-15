@@ -4,6 +4,7 @@ import { db, schema } from "@/db";
 import type { Automation, EventRow } from "@/db/schema";
 import { getSettings, getToken, markTokenError } from "./account";
 import {
+  buttonMessage,
   card,
   getMedia,
   getUserProfile,
@@ -99,14 +100,18 @@ function gateOptions(text: string, buttonTitle: string, eventId: number): Msg[] 
   const payload = `GATE:${eventId}`;
   const asCard = card(text, [{ type: "postback", title: buttonTitle, payload }]);
   const asQuickReply = textWithQuickReplies(text, [{ title: buttonTitle, payload }]);
-  // A card shows only ~80 chars of title, so long messages go as text + quick-reply button first.
-  return text.length <= 80 ? [asCard, asQuickReply, { text }] : [asQuickReply, asCard, { text }];
+  const asButton = buttonMessage(text, [{ type: "postback", title: buttonTitle, payload }]);
+  // Button template first (text + button, like ManyChat), then fallbacks.
+  return text.length <= 80 ? [asButton, asCard, asQuickReply, { text }] : [asButton, asQuickReply, asCard, { text }];
 }
 
 function linkOptions(a: Automation, username: string | null, eventId: number): Msg[] {
   const opts: Msg[] = [];
   const short = render(a.dmMessage, { username });
   // Link always goes as a button card when it fits; otherwise as text with the tracked link.
+  if (a.linkUrl && (a.linkAsButton || a.followGate) && short.length <= 640) {
+    opts.push(buttonMessage(short, [{ type: "web_url", title: a.linkLabel || "Open link", url: `${appUrl()}/r/${eventId}` }]));
+  }
   if (a.linkUrl && (a.linkAsButton || a.followGate) && short.length <= 160) {
     opts.push(card(short, [{ type: "web_url", title: a.linkLabel || "Open link", url: `${appUrl()}/r/${eventId}` }]));
   }
